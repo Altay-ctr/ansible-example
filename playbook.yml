@@ -1,0 +1,51 @@
+---
+- name: Лабораторная работа 4
+  hosts: lab
+  become: true
+  tasks:
+    # 1. apt: установите пакеты htop и tree (не забудьте update_cache)
+    - name: Установка пакетов htop и tree
+      ansible.builtin.apt:
+        name:
+          - htop
+          - tree
+        state: present
+        update_cache: true
+
+    # 2. user: создайте пользователя devuser с оболочкой /bin/bash
+    - name: Создание пользователя devuser
+      ansible.builtin.user:
+        name: devuser
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    # 3. file: создайте каталог /opt/lab4, владелец devuser, права 0755
+    - name: Создание каталога /opt/lab4
+      ansible.builtin.file:
+        path: /opt/lab4
+        state: directory
+        owner: devuser
+        group: devuser
+        mode: '0755'
+
+    # Гарантируем наличие /opt/lab1 на случай опечатки в пути задания
+    - name: Создание каталога /opt/lab1
+      ansible.builtin.file:
+        path: /opt/lab1
+        state: directory
+        mode: '0755'
+
+    # 4. copy: создайте файл /opt/lab1/info.txt с текстом "Выполнил: <ваша фамилия>"
+    - name: Создание файла /opt/lab1/info.txt
+      ansible.builtin.copy:
+        dest: /opt/lab1/info.txt
+        content: "Выполнил: Кундузбек\n"
+        mode: '0644'
+
+    # 5. service: убедитесь, что служба cron запущена и включена в автозагрузку
+    - name: Запуск и включение службы cron в автозагрузку
+      ansible.builtin.service:
+        name: cron
+        state: started
+        enabled: true
